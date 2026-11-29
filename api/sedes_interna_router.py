@@ -1,19 +1,25 @@
-# CAPA API — endpoint INTERNO de Sedes (HU-034)
-# Lo consume Ventas POS (MOD-03 → MOD-01), no las aplicaciones cliente.
+# CAPA API — endpoints INTERNOS de Sedes (HU-034, HU-054)
+# Los consumen otros módulos, no las aplicaciones cliente.
 
+from typing import Optional
 from fastapi import APIRouter, Query
 from domain.caja import CajaValidada
+from domain.sede import SedeValidada
 from repository.caja_repo import caja_repository
+from repository.sede_repo import sede_repository
 from service.caja_service import CajaService, CajaNoEncontrada
+from service.sede_service import SedeService
 from service.auth_service import ServicioNoDisponible
 from api.auth_router import Respuesta, error
 
 router = APIRouter(prefix="/internal/sedes", tags=["Interno · Sedes"])
-service = CajaService(repo=caja_repository)
+caja_service = CajaService(repo=caja_repository)
+sede_service = SedeService(repo=sede_repository)
 
-ERRORES = {CajaNoEncontrada: 404, ServicioNoDisponible: 503}
+ERRORES = {CajaNoEncontrada: 404, ServicioNoDisponible: 503, ValueError: 400}
 
 
+# ── HU-034 ────────────────────────────────────────────────────
 @router.get("/validar-caja", response_model=Respuesta[CajaValidada],
             summary="Validar que la caja esté activa en la sede",
             description="API interna MOD-03 → MOD-01. Confirma si la caja pertenece a la "
@@ -21,7 +27,21 @@ ERRORES = {CajaNoEncontrada: 404, ServicioNoDisponible: 503}
 def validar_caja(cajaId: str = Query(..., examples=["CAJ-0412"]),
                  sedeId: str = Query(..., examples=["SED-04"])):
     try:
-        mensaje, datos = service.validar_caja(cajaId, sedeId)
+        mensaje, datos = caja_service.validar_caja(cajaId, sedeId)
         return Respuesta(mensaje=mensaje, datos=datos)
     except tuple(ERRORES) as e:
         return error(ERRORES[type(e)], str(e))
+
+
+# ── HU-054 ────────────────────────────────────────────────────
+@router.get("/validar-sede-usuario", response_model=Respuesta[SedeValidada],
+            summary="Validar la sede antes de asignarla a un usuario",
+            description="API interna MOD-06 → MOD-01. Confirma si la sede existe y está "
+                        "activa. No modifica datos.")
+def validar_sede_usuario(sedeId: Optional[str] = Query(None, examples=["SED-03"])):
+    try:
+        mensaje, datos = sede_service.validar_sede(sedeId)
+        return Respuesta(mensaje=mensaje, datos=datos)
+    except tuple(ERRORES) as e:
+        return error(ERRORES[type(e)], str(e))
+    
