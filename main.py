@@ -5,6 +5,7 @@ from api.seguridad_interna_router import router as seguridad_interna_router
 from api.sedes_interna_router import router as sedes_interna_router
 from api.sedes_router import router as sedes_router
 from api.roles_router import router as roles_router
+from api.catalogo_router import router as catalogo_router
 
 app = FastAPI(
     title="Micromarket Web Service",
@@ -18,6 +19,7 @@ app.include_router(seguridad_interna_router)
 app.include_router(sedes_interna_router)
 app.include_router(sedes_router)
 app.include_router(roles_router)
+app.include_router(catalogo_router)
 
 
 @app.get("/", summary="Inicio")
