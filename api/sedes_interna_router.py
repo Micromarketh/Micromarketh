@@ -45,3 +45,20 @@ def validar_sede_usuario(sedeId: Optional[str] = Query(None, examples=["SED-03"]
     except tuple(ERRORES) as e:
         return error(ERRORES[type(e)], str(e))
     
+
+# ── HU-038 ────────────────────────────────────────────────────
+from domain.sede import SedesTraslado
+
+
+@router.get("/validar-sede-activa", response_model=Respuesta[SedesTraslado],
+            summary="Validar las sedes de origen y destino de un traslado",
+            description="API interna MOD-04 → MOD-01. Informa si la sede de origen y la de "
+                        "destino están activas. No modifica datos.")
+def validar_sede_activa(sedeOrigenId: Optional[str] = Query(None, examples=["SED-01"]),
+                        sedeDestinoId: Optional[str] = Query(None, examples=["SED-03"])):
+    try:
+        mensaje, datos = sede_service.validar_sedes_traslado(sedeOrigenId, sedeDestinoId)
+        return Respuesta(mensaje=mensaje, datos=datos)
+    except tuple(ERRORES) as e:
+        return error(ERRORES[type(e)], str(e))
+    

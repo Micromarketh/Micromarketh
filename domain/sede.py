@@ -69,3 +69,11 @@ class Sede:
     def to_response(self) -> dict:
         return {"sedeId": self.id, "codigo": self.codigo, "nombre": self.nombre,
                 "ciudad": self.ciudad, "estado": self.estado}
+    
+
+# ── Schema de SALIDA de la validación de traslado (HU-038) ────
+class SedesTraslado(BaseModel):
+    sedeOrigenId:  str
+    origenActiva:  bool
+    sedeDestinoId: str
+    destinoActiva: bool
