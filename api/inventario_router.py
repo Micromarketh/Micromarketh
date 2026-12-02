@@ -113,3 +113,34 @@ def stock_minimo():
                          datos=stock_service.bajo_minimo())
     except tuple(ERRORES_STOCK) as e:
         return error(ERRORES_STOCK[type(e)], str(e))
+    
+
+# ── HU-019: Alertas de stock mínimo y vencimiento ─────────────
+from fastapi import Depends
+from domain.lote import AlertasSede
+from service.alerta_service import AlertaService, SedeInexistente
+from service.auth_service import TokenInvalido
+from api.auth_router import obtener_token, service as auth_service
+
+alerta_service = AlertaService(lotes=lote_repository, reservas=reserva_repository,
+                               productos=producto_repository, sedes=sede_repository)
+
+ERRORES_ALERTA = {ValueError: 400, SedeInexistente: 404, ServicioNoDisponible: 503}
+
+
+@router.get("/alertas", response_model=Respuesta[AlertasSede],
+            summary="Consultar alertas de stock mínimo y vencimiento de una sede")
+def alertas_sede(sedeId: Optional[str] = Query(None, examples=["SED-01"]),
+                 token: Optional[str] = Depends(obtener_token)):
+    # Requiere un token válido
+    try:
+        if not token:
+            raise TokenInvalido("Token inválido o ausente")
+        auth_service.validar_token(token)
+    except TokenInvalido:
+        return error(401, "Token inválido o ausente")
+    try:
+        return Respuesta(mensaje="Consulta de alertas exitosa",
+                         datos=alerta_service.alertas(sedeId))
+    except tuple(ERRORES_ALERTA) as e:
+        return error(ERRORES_ALERTA[type(e)], str(e))
