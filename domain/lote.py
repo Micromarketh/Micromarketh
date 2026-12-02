@@ -165,3 +165,27 @@ class AlertasSede(BaseModel):
     sedeId:       str
     stockMinimo:  list[AlertaStock]
     vencimientos: list[AlertaLote]
+
+
+
+# ── HU-041: crear lotes al recibir una compra ─────────────────
+from datetime import date as _date
+from pydantic import BaseModel, Field
+
+
+class ItemEntrada(BaseModel):
+    productoId:       int   = Field(examples=[1])
+    numeroLote:       str   = Field(examples=["L2801C"])
+    cantidad:         int   = Field(examples=[40])
+    fechaVencimiento: _date = Field(examples=["2027-06-30"])
+
+
+class OrdenEntradaCreate(BaseModel):
+    ordenEntradaId: str = Field(examples=["OE-2026-0981"])
+    sedeId:         str = Field(examples=["SED-01"])
+    items:          list[ItemEntrada]
+
+
+class LotesEntradaResponse(BaseModel):
+    ordenEntradaId: str
+    lotesCreados:   list[str]
