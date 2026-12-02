@@ -70,3 +70,46 @@ def lotes_por_producto(productoId: str = Query(..., examples=["PRD-00001"]),
                          datos=service.por_producto(productoId, sedeId))
     except tuple(ERRORES) as e:
         return error(ERRORES[type(e)], str(e))
+    
+
+# ── HU-015: Stock por sede, consolidado y stock mínimo ────────
+from domain.lote import StockSede, StockConsolidado, ProductoBajoMinimo
+from repository.reserva_repo import reserva_repository
+from repository.sede_repo import sede_repository
+from service.stock_service import StockService, ProductoInexistente
+
+stock_service = StockService(lotes=lote_repository, reservas=reserva_repository,
+                             productos=producto_repository, sedes=sede_repository)
+
+ERRORES_STOCK = {ValueError: 400, ProductoInexistente: 404, ServicioNoDisponible: 503}
+
+
+@router.get("/consultar-stock-por-sede", response_model=Respuesta[StockSede],
+            summary="Consultar el stock de un producto en una sede")
+def stock_por_sede(productoId: Optional[str] = Query(None, examples=["PRD-00001"]),
+                   sedeId: Optional[str] = Query(None, examples=["SED-01"])):
+    try:
+        return Respuesta(mensaje="Consulta de stock exitosa",
+                         datos=stock_service.por_sede(productoId, sedeId))
+    except tuple(ERRORES_STOCK) as e:
+        return error(ERRORES_STOCK[type(e)], str(e))
+
+
+@router.get("/consultar-stock-consolidado", response_model=Respuesta[StockConsolidado],
+            summary="Consultar el stock consolidado de la cadena (solo sedes activas)")
+def stock_consolidado(productoId: Optional[str] = Query(None, examples=["PRD-00001"])):
+    try:
+        return Respuesta(mensaje="Consulta de stock consolidado exitosa",
+                         datos=stock_service.consolidado(productoId))
+    except tuple(ERRORES_STOCK) as e:
+        return error(ERRORES_STOCK[type(e)], str(e))
+
+
+@router.get("/reportar-stock-minimo", response_model=Respuesta[list[ProductoBajoMinimo]],
+            summary="Reportar productos bajo stock mínimo")
+def stock_minimo():
+    try:
+        return Respuesta(mensaje="Reporte de stock mínimo generado",
+                         datos=stock_service.bajo_minimo())
+    except tuple(ERRORES_STOCK) as e:
+        return error(ERRORES_STOCK[type(e)], str(e))
