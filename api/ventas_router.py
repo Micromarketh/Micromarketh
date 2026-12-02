@@ -99,3 +99,29 @@ ERRORES.update({DatoInvalido: 400, PagoRechazado: 402})
 def registrar_metodo_de_pago(datos: PagoCreate, token: str = Depends(obtener_token)):
     return _ejecutar(token, lambda usuario, rol: pago_service.registrar(datos),
                      "Pago registrado correctamente", 201)
+
+
+# ── HU-012: factura electrónica y comprobante de devolución ───
+from domain.factura import FacturaCreate, FacturaResponse, DevolucionCreate, DevolucionResponse
+from service.factura_service import factura_service, ProveedorNoDisponible
+
+ERRORES.update({ProveedorNoDisponible: 503})
+
+
+@router.post("/generar-factura-electronica", status_code=201,
+             response_model=Respuesta[FacturaResponse],
+             summary="Generar la factura electrónica de una venta",
+             description="Solo para ventas CONFIRMADAS y sin factura. Envía el documento al proveedor "
+                         "tecnológico y guarda el CUFE. Si el proveedor no responde, queda PENDIENTE.")
+def generar_factura(datos: FacturaCreate, token: str = Depends(obtener_token)):
+    return _ejecutar(token, lambda usuario, rol: factura_service.generar(datos),
+                     "Factura electrónica emitida", 201)
+
+
+@router.post("/emitir-comprobante-de-devolucion-en-caja", status_code=201,
+             response_model=Respuesta[DevolucionResponse],
+             summary="Emitir el comprobante de devolución de un ítem",
+             description="Solo para ventas con factura EMITIDA.")
+def emitir_devolucion(datos: DevolucionCreate, token: str = Depends(obtener_token)):
+    return _ejecutar(token, lambda usuario, rol: factura_service.devolver(datos),
+                     "Comprobante de devolución emitido", 201)
