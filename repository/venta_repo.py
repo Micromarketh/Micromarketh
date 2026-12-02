@@ -16,6 +16,11 @@ class VentaRepository:
             Venta("V-0001-000453", "SED-01", "CAJ-0101", [(2, 3, 4500)], pagado=13500),
             # Lo pagado (40.000) no cubre el total (48.750) (caso 4)
             Venta("V-0001-000454", "SED-01", "CAJ-0101", [(1, 15, 3250)], pagado=40000),
+                        # Ventas ya CONFIRMADAS del día, listas para facturar (HU-012)
+            Venta("V-0001-000460", "SED-01", "CAJ-0101", [(1, 15, 3250)], pagado=48750,
+                  estado="CONFIRMADA"),
+            Venta("V-0001-000461", "SED-01", "CAJ-0101", [(3, 2, 5200)], pagado=10400,
+                  estado="CONFIRMADA"),
         ]
 
     def verificar_conexion(self):
