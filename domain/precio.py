@@ -2,6 +2,7 @@
 # No importa nada de FastAPI ni de base de datos.
 
 from datetime import datetime
+from typing import Optional
 from pydantic import BaseModel, Field, field_validator
 
 TASAS_IVA = (0, 5, 19)   # tarifas de IVA en Colombia
@@ -63,3 +64,12 @@ def a_precio_response(p) -> PrecioResponse:
         productoId=producto_id(p.id), nombre=p.nombre, codigoBarras=p.codigo_barras,
         precio=p.precio, tasaIva=p.tasa_iva, precioConIva=p.precio_con_iva(),
     )
+
+
+# ── Schema de SALIDA de la validación interna (HU-037) ────────
+class ProductoValidado(BaseModel):
+    productoId: str
+    existe:     bool
+    activo:     bool
+    nombre:     Optional[str] = None
+    categoria:  Optional[str] = None

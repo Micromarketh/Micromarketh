@@ -3,7 +3,7 @@
 
 from datetime import datetime
 from domain.precio import (ActualizarTarifaRequest, AsignarCodigoRequest, PrecioResponse,
-                           CambioTarifa, a_precio_response, producto_id)
+                           CambioTarifa, ProductoValidado, a_precio_response, producto_id)
 from repository.product_repo import ProductoRepository
 from repository.precio_repo import PrecioRepository
 from service.auth_service import ServicioNoDisponible
@@ -84,3 +84,22 @@ class PrecioService:
         self._conexion()
         p = self._producto_activo(id)
         return self.precios.historial_de(producto_id(p.id))
+    
+    # ── HU-037: validar producto (API interna) ────────────────
+    def validar_producto(self, producto_id_txt) -> tuple[str, ProductoValidado]:
+        if not producto_id_txt:
+            raise ValueError("El parámetro productoId es obligatorio")
+        self._conexion()
+        try:
+            numero = int(str(producto_id_txt).upper().replace("PRD-", ""))
+        except ValueError:
+            raise ValueError("El productoId debe tener el formato PRD-00000")
+        p = self.productos.obtener_por_id(numero)
+        pid = producto_id(numero)
+        if not p:
+            return "El producto no existe", ProductoValidado(
+                productoId=pid, existe=False, activo=False)
+        datos = ProductoValidado(productoId=pid, existe=True, activo=p.esta_activo(),
+                                 nombre=p.nombre, categoria=p.categoria)
+        mensaje = "Producto válido" if p.esta_activo() else "El producto está inactivo"
+        return mensaje, datos
