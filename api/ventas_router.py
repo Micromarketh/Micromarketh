@@ -49,3 +49,35 @@ def historial_turnos(cajaId: Optional[str] = Query(None, examples=["CAJ-0412"]),
                      token: str = Depends(obtener_token)):
     return _ejecutar(token, lambda usuario, rol: turno_service.historial(cajaId),
                      "Historial de turnos")
+
+
+# ── HU-010: ventas en caja ────────────────────────────────────
+from domain.venta import VentaResponse
+from service.venta_service import venta_service
+
+
+@router.put("/confirmar-venta", response_model=Respuesta[VentaResponse],
+            summary="Confirmar una venta",
+            description="Confirma la venta si la caja tiene turno ABIERTO (RN-04), lo pagado cubre "
+                        "el total y hay stock vigente; descuenta el inventario con FEFO (RN-01).")
+def confirmar_venta(ventaId: Optional[str] = Query(None, examples=["V-0001-000452"]),
+                    token: str = Depends(obtener_token)):
+    return _ejecutar(token, lambda usuario, rol: venta_service.confirmar(ventaId),
+                     "Venta confirmada correctamente")
+
+
+@router.get("/consultar-venta", response_model=Respuesta[VentaResponse],
+            summary="Consultar una venta")
+def consultar_venta(ventaId: Optional[str] = Query(None, examples=["V-0001-000452"]),
+                    token: str = Depends(obtener_token)):
+    return _ejecutar(token, lambda usuario, rol: venta_service.consultar(ventaId),
+                     "Venta encontrada")
+
+
+@router.delete("/anular-venta", response_model=Respuesta[VentaResponse],
+               summary="Anular una venta (requiere rol Supervisor)",
+               description="Anula una venta CONFIRMADA y restituye el stock a sus lotes.")
+def anular_venta(ventaId: Optional[str] = Query(None, examples=["V-0001-000452"]),
+                 token: str = Depends(obtener_token)):
+    return _ejecutar(token, lambda usuario, rol: venta_service.anular(ventaId, rol),
+                     "Venta anulada y stock restituido")
