@@ -140,3 +140,28 @@ class ProductoBajoMinimo(BaseModel):
     stockActual: int
     stockMinimo: int
     faltante:    int
+
+
+# ── Schemas de SALIDA de alertas (HU-019) ─────────────────────
+MARGEN_VENCIMIENTO = 30   # días de anticipación para alertar
+
+
+class AlertaStock(BaseModel):
+    productoId: str
+    nombre:     str
+    disponible: int
+    minimo:     int
+    faltante:   int
+
+
+class AlertaLote(BaseModel):
+    loteId:        str
+    productoId:    str
+    numeroLote:    str
+    diasRestantes: int
+
+
+class AlertasSede(BaseModel):
+    sedeId:       str
+    stockMinimo:  list[AlertaStock]
+    vencimientos: list[AlertaLote]
