@@ -113,3 +113,30 @@ def asignar_fefo(lotes: list[Lote], cantidad: int) -> list[tuple[Lote, int]]:
         asignacion.append((lote, toma))
         pendiente -= toma
     return asignacion
+
+
+
+# ── Schemas de SALIDA de stock (HU-015) ───────────────────────
+STOCK_MINIMO = 50   # unidades mínimas por producto en la cadena
+
+
+class StockSede(BaseModel):
+    productoId: str
+    sedeId:     str
+    disponible: int
+    reservado:  int
+    total:      int
+
+
+class StockConsolidado(BaseModel):
+    productoId: str
+    totalCadena: int
+    sedes:      list[StockSede]
+
+
+class ProductoBajoMinimo(BaseModel):
+    productoId:  str
+    nombre:      str
+    stockActual: int
+    stockMinimo: int
+    faltante:    int
