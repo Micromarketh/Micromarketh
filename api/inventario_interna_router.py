@@ -21,3 +21,22 @@ def crear_lote_entrada(orden: OrdenEntradaCreate):
         return error(422, str(e))
     except ConnectionError:
         return error(503, "El servicio no está disponible en este momento. Intente más tarde")
+    
+
+# ── HU-032: descontar stock con FEFO ──────────────────────────
+from domain.lote import VentaDescuento, DescuentoFefo
+from service.fefo_service import fefo_service
+
+
+@router.post("/descontar-fefo", response_model=Respuesta[DescuentoFefo],
+             summary="Descontar stock con FEFO al confirmar una venta",
+             description="API interna MOD-03 → MOD-04. Descuenta primero de los lotes que vencen "
+                         "antes (RN-01), sin usar lotes vencidos (RN-02). Es todo o nada.")
+def descontar_fefo(venta: VentaDescuento):
+    try:
+        datos = fefo_service.descontar(venta)
+        return Respuesta(mensaje="Stock descontado con FEFO", datos=datos)
+    except ValueError as e:
+        return error(422, str(e))
+    except ConnectionError:
+        return error(503, "No fue posible descontar el inventario. Intente más tarde")
