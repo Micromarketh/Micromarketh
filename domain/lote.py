@@ -189,3 +189,26 @@ class OrdenEntradaCreate(BaseModel):
 class LotesEntradaResponse(BaseModel):
     ordenEntradaId: str
     lotesCreados:   list[str]
+
+
+# ── HU-032: descontar stock con FEFO al confirmar una venta ───
+class ItemVenta(BaseModel):
+    productoId: int = Field(examples=[1])
+    cantidad:   int = Field(examples=[35])
+
+
+class VentaDescuento(BaseModel):
+    ventaId: str = Field(examples=["V-0001-000452"])
+    sedeId:  str = Field(examples=["SED-01"])
+    items:   list[ItemVenta]
+
+
+class LoteAfectado(BaseModel):
+    loteId:   str
+    cantidad: int
+
+
+class DescuentoFefo(BaseModel):
+    ventaId:        str
+    lotesAfectados: list[LoteAfectado]
+    estado:         str
