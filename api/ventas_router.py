@@ -81,3 +81,21 @@ def anular_venta(ventaId: Optional[str] = Query(None, examples=["V-0001-000452"]
                  token: str = Depends(obtener_token)):
     return _ejecutar(token, lambda usuario, rol: venta_service.anular(ventaId, rol),
                      "Venta anulada y stock restituido")
+
+
+# ── HU-011: medio de pago de la venta ─────────────────────────
+from domain.pago import PagoCreate, PagoResponse
+from service.pago_service import pago_service, DatoInvalido, PagoRechazado
+
+ERRORES.update({DatoInvalido: 400, PagoRechazado: 402})
+
+
+@router.post("/registrar-metodo-de-pago", status_code=201,
+             response_model=Respuesta[PagoResponse],
+             summary="Registrar el medio de pago de la venta",
+             description="Acepta EFECTIVO, TARJETA o MIXTO. Con tarjeta cobra en la pasarela y "
+                         "guarda la autorización; con efectivo calcula el cambio. Informa el saldo "
+                         "pendiente. (Pasarela simulada: las tarjetas terminadas en 0002 se rechazan.)")
+def registrar_metodo_de_pago(datos: PagoCreate, token: str = Depends(obtener_token)):
+    return _ejecutar(token, lambda usuario, rol: pago_service.registrar(datos),
+                     "Pago registrado correctamente", 201)
