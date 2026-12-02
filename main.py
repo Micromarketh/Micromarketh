@@ -1,5 +1,13 @@
 from fastapi import FastAPI
 from api.router import router as product_router
+from api.auth_router import router as auth_router
+from api.seguridad_interna_router import router as seguridad_interna_router
+from api.sedes_interna_router import router as sedes_interna_router
+from api.sedes_router import router as sedes_router
+from api.roles_router import router as roles_router
+from api.catalogo_router import router as catalogo_router
+from api.catalogo_interna_router import router as catalogo_interna_router
+from api.inventario_router import router as inventario_router
 
 app = FastAPI(
     title="Micromarket Web Service",
@@ -7,7 +15,15 @@ app = FastAPI(
     description="Servicio web de la cadena de micromercados: catálogo, sedes, inventario y ventas. Arquitectura de cuatro capas (domain, repository, service, api).",
 )
 
+app.include_router(auth_router)
 app.include_router(product_router)
+app.include_router(seguridad_interna_router)
+app.include_router(sedes_interna_router)
+app.include_router(sedes_router)
+app.include_router(roles_router)
+app.include_router(catalogo_router)
+app.include_router(catalogo_interna_router)
+app.include_router(inventario_router)
 
 
 @app.get("/", summary="Inicio")
